@@ -4,7 +4,7 @@ FIG = [
  {
   "id": "leg",
   "title": "Dolní končetina",
-  "w": 297,
+  "w": 357,
   "h": 638,
   "items": [
    {
@@ -12,7 +12,7 @@ FIG = [
     "la": "os coxae",
     "cz": "kost pánevní",
     "pin": [
-     272,
+     286,
      80
     ],
     "reg": [
