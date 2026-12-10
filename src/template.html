@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ossa – test latinských názvů kostí</title>
-<meta name="claude:search" content="Interaktivní kvíz na latinské názvy kostí podle obrázků k zápočtu: dolní a horní končetina, pánev, hrudník a lebka. Hráč hledá kosti na obrázku, vybírá nebo píše latinský název, sbírá body a série a na konci dostane známku. Vzhled rentgenového negatoskopu, kresby kostí svítí bíle na tmavém pozadí. Podobá se kartičkám na učení a kvízům typu Kahoot.">
+<meta name="claude:search" content="Interaktivní kvíz na latinské názvy kostí podle obrázků k zápočtu: dolní a horní končetina, pánev, hrudník a lebka. Hráč hledá kosti na obrázku, vybírá nebo píše latinský název, sbírá body a série a na konci dostane známku. Tmavé rozhraní s prosvětlenými bílými deskami, na kterých jsou černobílé anatomické kresby s číslovanými body. Podobá se kartičkám na učení a kvízům typu Kahoot.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,500;1,700&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: hravý, ale přesný – jako dobrý asistent na pitevně.
-   IDEA: rentgenový negatoskop; kresby kostí svítí jako snímky na prosvětlené desce.
-   PICTURE: obrázek k zápočtu, invertovaný na „rentgen“, s číslovanými špendlíky.
+   IDEA: negatoskop; kresby k zápočtu leží na prosvětlené bílé desce jako atlas.
+   PICTURE: čistá černobílá kresba s číslovanými špendlíky a popiskovými čarami.
    COLOUR and TYPE: grafitová deska, kostní bílá, signální korálová, mátová pro správně; Spectral kurzívou pro latinu, Archivo pro rozhraní.
    LAYOUT: snímek nahoře a velký, pod ním nebo vedle otázka; pod 600px vše v jednom sloupci. */
 :root{color-scheme:dark;--bg:#111518;--panel:#1a2024;--line:#2c353b;--bone:#efe9dc;--mute:#9aa6ad;--hot:#ff5a4e;--ok:#5fd3a3;--warn:#ffc45c}
@@ -47,7 +47,7 @@ main{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 48px}
 .chip{border:1px solid var(--line);background:#12181b;border-radius:99px;padding:8px 14px;min-height:44px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--bone);color:#111;border-color:var(--bone);font-weight:600}
 .preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px;align-items:end}
-.preview img{width:100%;filter:invert(1) contrast(1.15);border-radius:6px;opacity:.35;transition:opacity .2s}
+.preview img{width:100%;background:#fff;border-radius:6px;opacity:.3;transition:opacity .2s}
 .preview img.on{opacity:1}
 .best{margin-top:14px;color:var(--mute);font-size:14px}
 .tip{margin-top:14px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
@@ -61,7 +61,6 @@ main{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 48px}
   <div class="box">
     <h2>Které obrázky zkoušet</h2>
     <div class="chips" id="figchips"></div>
-    <div class="chips" style="margin-top:10px"><button class="chip" id="bonus" aria-pressed="false">+ bonusové kosti bez popiskové čáry</button></div>
     <div class="preview" id="preview"></div>
     <div class="best" id="bestline"></div>
     <div class="tip"><span class="la">os, ossis</span> = kost, <span class="la">ossa</span> = kosti. Přídavné jméno za kostí se shoduje v rodě: <span class="la">os frontale</span>, ale <span class="la">vertebrae thoracicae</span>.</div>
@@ -77,18 +76,20 @@ main{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 48px}
 .pill b{font-variant-numeric:tabular-nums}
 #combo.hot{border-color:var(--hot);color:var(--hot)}
 .quit{background:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--mute);min-height:36px}
-.stage{background:#06090b;border-radius:16px;padding:14px;display:flex;justify-content:center;box-shadow:inset 0 0 60px rgba(239,233,220,.07),0 0 0 1px var(--line)}
+.stage{background:#fff;border-radius:16px;padding:16px;display:flex;justify-content:center;box-shadow:0 0 0 1px var(--line),0 0 48px rgba(239,233,220,.16)}
 .plate{position:relative;display:inline-block;line-height:0}
-.plate img{max-height:68vh;max-width:100%;filter:invert(1) contrast(1.2) brightness(.92);border-radius:4px}
-.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid var(--bone);background:#0b0f11;color:var(--bone);font:700 13px/1 Archivo,sans-serif;display:grid;place-items:center;padding:0;transition:transform .15s,background .15s}
+.plate img{max-height:70vh;max-width:100%;display:block}
+.plate svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.plate line{stroke:#2b2f33;stroke-width:1.3;vector-effect:non-scaling-stroke}.plate circle{fill:#2b2f33}
+.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid #111518;background:#111518;color:#fff;font:700 13px/1 Archivo,sans-serif;display:grid;place-items:center;padding:0;transition:transform .15s,background .15s}
 .pin::after{content:"";position:absolute;inset:-8px;border-radius:50%}
-.pin.dim{opacity:.28;pointer-events:none;width:14px;height:14px;font-size:0}
+.pin.dim{opacity:.35;pointer-events:none;width:14px;height:14px;font-size:0}
 .pin.act{background:var(--hot);border-color:var(--hot);color:#fff;transform:translate(-50%,-50%) scale(1.2)}
 .pin.good{background:var(--ok);border-color:var(--ok);color:#06251a}
-.pin.bad{background:#3b1513;border-color:var(--hot);color:var(--hot)}
+.pin.bad{background:#fff;border-color:var(--hot);color:var(--hot)}
 .pin:hover:not(.dim){transform:translate(-50%,-50%) scale(1.15)}
 .tgt{position:absolute;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:var(--hot);box-shadow:0 0 0 0 rgba(255,90,78,.7);animation:ping 1.3s infinite;pointer-events:none}
-.reg{position:absolute;border:2px dashed var(--hot);border-radius:12px;background:rgba(255,90,78,.12);pointer-events:none}
+.reg{position:absolute;border:2px dashed var(--hot);border-radius:12px;background:rgba(255,90,78,.1);pointer-events:none}
 @keyframes ping{70%{box-shadow:0 0 0 14px rgba(255,90,78,0)}100%{box-shadow:0 0 0 0 rgba(255,90,78,0)}}
 .ask .q{color:var(--mute);font-size:15px;margin:0 0 6px}
 .ask .big{font:500 italic clamp(30px,4.4vw,44px)/1.08 Spectral,serif;margin:0 0 16px;text-wrap:balance}
@@ -210,23 +211,21 @@ const MODES=[{id:'atlas',t:'Atlas – nejdřív se nauč',d:'Prohlížej obrázk
 {id:'type',t:'Napiš latinsky',d:'Jako u zápočtu: ukážu kost, ty napíšeš název. Drobný překlep se odpustí.'},
 {id:'blitz',t:'Bleskovka 60 s',d:'Co nejvíc kostí za minutu. Rychlost a série násobí body.'}];
 $('#modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}">${ICON[m.id]}<span><b>${m.t}</b><small>${m.d}</small></span></button>`).join('');
-let sel=store.get('figs',FIG.map(f=>f.id)),bonus=store.get('bonus',false);
+let sel=store.get('figs',FIG.map(f=>f.id));const bonus=false;
 const paintMenu=()=>{
   $('#figchips').innerHTML=FIG.map(f=>`<button class="chip" data-f="${f.id}" aria-pressed="${sel.includes(f.id)}">${f.title}</button>`).join('');
-  $('#bonus').setAttribute('aria-pressed',bonus);
   $('#preview').innerHTML=FIG.map(f=>`<img src="${IMG[f.id]}" alt="${f.title}" class="${sel.includes(f.id)?'on':''}">`).join('');
   const n=pool().length,b=store.get('best',{});
   $('#bestline').textContent=`Ve hře je ${n} ${n>=5||n==0?'kostí':'kosti'}. `+(b.pick||b.find||b.type||b.blitz?'Tvé rekordy: '+[['pick','výběr'],['find','hledání'],['type','psaní'],['blitz','bleskovka']].filter(x=>b[x[0]]).map(x=>x[1]+' '+b[x[0]]).join(', ')+' b.':'Zatím žádný rekord – je čas ho založit.');
 };
 const pool=()=>ALL.filter(it=>sel.includes(it.fig.id)&&(bonus||!it.bonus));
 $('#figchips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const id=b.dataset.f;sel=sel.includes(id)?sel.filter(x=>x!=id):[...sel,id];if(!sel.length)sel=[id];store.set('figs',sel);paintMenu()};
-$('#bonus').onclick=()=>{bonus=!bonus;store.set('bonus',bonus);paintMenu()};
 $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;b.dataset.m=='atlas'?openAtlas():start(b.dataset.m)};
 const show=id=>['menu','game','end','atlas'].forEach(s=>$('#'+s).classList.toggle('hide',s!=id));
 
 /* ---------- vykreslení obrázku ---------- */
 const P=(f,[x,y])=>`left:${(x/f.w*100).toFixed(2)}%;top:${(y/f.h*100).toFixed(2)}%`;
-const plate=(f,{items,act,clickable,marks={}})=>`<img src="${IMG[f.id]}" alt="${esc(f.title)}">`+
+const plate=(f,{items,act,clickable,marks={}})=>`<img src="${IMG[f.id]}" alt="${esc(f.title)}"><svg viewBox="0 0 ${f.w} ${f.h}" preserveAspectRatio="none" aria-hidden="true">${f.items.filter(i=>i.draw).map(i=>i.tgt.map(t=>`<line x1="${i.pin[0]}" y1="${i.pin[1]}" x2="${t[0]}" y2="${t[1]}"/><circle cx="${t[0]}" cy="${t[1]}" r="${f.w/220}"/>`).join('')).join('')}</svg>`+
   (act?(act.reg?`<span class="reg" style="${P(f,act.reg)};width:${act.reg[2]/f.w*100}%;height:${act.reg[3]/f.h*100}%"></span>`:'')+(act.tgt||[]).map(t=>`<span class="tgt" style="${P(f,t)}"></span>`).join(''):'')+
   items.map(it=>{const c=marks[it.id]||(act?(it==act?'act':clickable?'':'dim'):'');return `<button class="pin ${c}" data-id="${it.id}" style="${P(f,it.pin)}" ${!clickable&&it!=act?'tabindex="-1"':''} aria-label="Bod ${it.n}">${it.n}</button>`}).join('');
 
@@ -306,7 +305,7 @@ const finish=()=>{clearInterval(timerId);G.done=true;
   $('#estats').innerHTML=[[G.score,'bodů'],[pct+' %','úspěšnost'],[G.maxStreak,'nejdelší série']].map(s=>`<div><b>${s[0]}</b><small>${s[1]}</small></div>`).join('');
   const uniq=[...new Map(G.miss.map(m=>[m.it.id,m])).values()];
   $('#mhead').textContent=uniq.length?'Na tyhle se ještě podívej':'Žádná chyba!';
-  $('#emiss').innerHTML=uniq.length?uniq.map(m=>`<li><span class="la">${esc(m.it.la)}</span><small>${esc(m.it.cz)} · ${esc(m.it.fig.title)}, bod ${m.it.n}${m.given?` · tvoje odpověď: ${esc(m.given)}`:''}</small></li>`).join(''):'<li>Všechno sedělo. Zkus těžší mód, nebo zapni bonusové kosti.</li>';
+  $('#emiss').innerHTML=uniq.length?uniq.map(m=>`<li><span class="la">${esc(m.it.la)}</span><small>${esc(m.it.cz)} · ${esc(m.it.fig.title)}, bod ${m.it.n}${m.given?` · tvoje odpověď: ${esc(m.given)}`:''}</small></li>`).join(''):'<li>Všechno sedělo. Zkus těžší mód – třeba psaní nebo bleskovku.</li>';
   $('#ebtns').innerHTML=`<button class="btn" id="again">Hrát znovu</button>${uniq.length?'<button class="btn ghost" id="drill">Procvičit chyby</button>':''}<button class="btn ghost" id="home">Menu</button>`;
   $('#again').onclick=()=>start(G.mode);$('#home').onclick=()=>{show('menu');paintMenu()};
   if(uniq.length)$('#drill').onclick=()=>start(G.mode=='blitz'?'pick':G.mode,shuffle(uniq.map(m=>m.it)));
