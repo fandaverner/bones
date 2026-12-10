@@ -28,10 +28,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-o
 header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px max(4vw,16px) 6px;max-width:1240px;margin:auto}
 header h1{margin:0;font:700 italic clamp(30px,5vw,44px)/1.05 Spectral,serif;letter-spacing:-.01em}
 header p{margin:0;color:var(--mute);font-size:15px}
-#sound{margin-left:auto;background:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--mute);min-height:40px}
+#sound,#lingua{background:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--mute);min-height:40px;text-decoration:none;display:inline-flex;align-items:center}#lingua{margin-left:auto}#lingua:hover{color:var(--bone);border-color:var(--bone)}
 main{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 48px}
 </style>
-<header><h1>Ossa</h1><p>Latinské názvy kostí podle obrázků k zápočtu</p><button id="sound" aria-pressed="true">Zvuk: zapnutý</button></header>
+<header><h1>Ossa</h1><p>Latinské názvy kostí podle obrázků k zápočtu</p><a id="lingua" href="__LINGUA_LINK__">Test z latiny (Lingua)</a><button id="sound" aria-pressed="true">Zvuk: zapnutý</button></header>
 <main>
 
 <style>

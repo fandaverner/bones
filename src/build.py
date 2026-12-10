@@ -949,5 +949,8 @@ FIG = [
 ]
 imgs = json.load(open('src/imgs.json'))
 html = open('src/template.html').read().replace('__IMGS__', json.dumps(imgs)).replace('__DATA__', json.dumps(FIG, ensure_ascii=False))
-open('index.html','w').write(html)
+import os,sys
+L=os.environ.get('LINGUA','latina.html');O=os.environ.get('OSSA','index.html');D=os.environ.get('OUT','.')
+open(os.path.join(D,'index.html'),'w').write(html.replace('__LINGUA_LINK__',L))
+open(os.path.join(D,'latina.html'),'w').write(open('src/latina.html').read().replace('__OSSA_LINK__',O))
 print(len(html))
