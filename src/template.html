@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ossa – test latinských názvů kostí</title>
+<meta name="claude:search" content="Interaktivní kvíz na latinské názvy kostí podle obrázků k zápočtu: dolní a horní končetina, pánev, hrudník a lebka. Hráč hledá kosti na obrázku, vybírá nebo píše latinský název, sbírá body a série a na konci dostane známku. Vzhled rentgenového negatoskopu, kresby kostí svítí bíle na tmavém pozadí. Podobá se kartičkám na učení a kvízům typu Kahoot.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,500;1,700&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hravý, ale přesný – jako dobrý asistent na pitevně.
+   IDEA: rentgenový negatoskop; kresby kostí svítí jako snímky na prosvětlené desce.
+   PICTURE: obrázek k zápočtu, invertovaný na „rentgen“, s číslovanými špendlíky.
+   COLOUR and TYPE: grafitová deska, kostní bílá, signální korálová, mátová pro správně; Spectral kurzívou pro latinu, Archivo pro rozhraní.
+   LAYOUT: snímek nahoře a velký, pod ním nebo vedle otázka; pod 600px vše v jednom sloupci. */
+:root{color-scheme:dark;--bg:#111518;--panel:#1a2024;--line:#2c353b;--bone:#efe9dc;--mute:#9aa6ad;--hot:#ff5a4e;--ok:#5fd3a3;--warn:#ffc45c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--bone);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.la{font-family:Spectral,Georgia,serif;font-style:italic;font-weight:500}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px max(4vw,16px) 6px;max-width:1240px;margin:auto}
+header h1{margin:0;font:700 italic clamp(30px,5vw,44px)/1.05 Spectral,serif;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:15px}
+#sound{margin-left:auto;background:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--mute);min-height:40px}
+main{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 48px}
+</style>
+<header><h1>Ossa</h1><p>Latinské názvy kostí podle obrázků k zápočtu</p><button id="sound" aria-pressed="true">Zvuk: zapnutý</button></header>
+<main>
+
+<style>
+.menu{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box h2{margin:0 0 12px;font-size:17px;font-weight:600;color:var(--mute)}
+.modes{display:grid;gap:10px}
+.mode{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;background:#12181b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:64px;transition:border-color .15s,transform .15s}
+.mode:hover{border-color:var(--bone);transform:translateY(-1px)}
+.mode b{display:block;font-size:17px}.mode small{color:var(--mute);font-size:14px}
+.mode svg{width:40px;height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#12181b;border-radius:99px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--bone);color:#111;border-color:var(--bone);font-weight:600}
+.preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px;align-items:end}
+.preview img{width:100%;filter:invert(1) contrast(1.15);border-radius:6px;opacity:.35;transition:opacity .2s}
+.preview img.on{opacity:1}
+.best{margin-top:14px;color:var(--mute);font-size:14px}
+.tip{margin-top:14px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:820px){.menu{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="menu" class="menu">
+  <div class="box">
+    <h2>Vyber si hru</h2>
+    <div class="modes" id="modes"></div>
+  </div>
+  <div class="box">
+    <h2>Které obrázky zkoušet</h2>
+    <div class="chips" id="figchips"></div>
+    <div class="chips" style="margin-top:10px"><button class="chip" id="bonus" aria-pressed="false">+ bonusové kosti bez popiskové čáry</button></div>
+    <div class="preview" id="preview"></div>
+    <div class="best" id="bestline"></div>
+    <div class="tip"><span class="la">os, ossis</span> = kost, <span class="la">ossa</span> = kosti. Přídavné jméno za kostí se shoduje v rodě: <span class="la">os frontale</span>, ale <span class="la">vertebrae thoracicae</span>.</div>
+  </div>
+</section>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.hud{grid-column:1/-1;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;font-size:15px}
+.hud .bar{flex:1 1 160px;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.hud .bar i{display:block;height:100%;background:var(--bone);width:0;transition:width .3s}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.pill b{font-variant-numeric:tabular-nums}
+#combo.hot{border-color:var(--hot);color:var(--hot)}
+.quit{background:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--mute);min-height:36px}
+.stage{background:#06090b;border-radius:16px;padding:14px;display:flex;justify-content:center;box-shadow:inset 0 0 60px rgba(239,233,220,.07),0 0 0 1px var(--line)}
+.plate{position:relative;display:inline-block;line-height:0}
+.plate img{max-height:68vh;max-width:100%;filter:invert(1) contrast(1.2) brightness(.92);border-radius:4px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid var(--bone);background:#0b0f11;color:var(--bone);font:700 13px/1 Archivo,sans-serif;display:grid;place-items:center;padding:0;transition:transform .15s,background .15s}
+.pin::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+.pin.dim{opacity:.28;pointer-events:none;width:14px;height:14px;font-size:0}
+.pin.act{background:var(--hot);border-color:var(--hot);color:#fff;transform:translate(-50%,-50%) scale(1.2)}
+.pin.good{background:var(--ok);border-color:var(--ok);color:#06251a}
+.pin.bad{background:#3b1513;border-color:var(--hot);color:var(--hot)}
+.pin:hover:not(.dim){transform:translate(-50%,-50%) scale(1.15)}
+.tgt{position:absolute;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:var(--hot);box-shadow:0 0 0 0 rgba(255,90,78,.7);animation:ping 1.3s infinite;pointer-events:none}
+.reg{position:absolute;border:2px dashed var(--hot);border-radius:12px;background:rgba(255,90,78,.12);pointer-events:none}
+@keyframes ping{70%{box-shadow:0 0 0 14px rgba(255,90,78,0)}100%{box-shadow:0 0 0 0 rgba(255,90,78,0)}}
+.ask .q{color:var(--mute);font-size:15px;margin:0 0 6px}
+.ask .big{font:500 italic clamp(30px,4.4vw,44px)/1.08 Spectral,serif;margin:0 0 16px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:#12181b;border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:52px;font:500 italic 21px/1.2 Spectral,serif;display:flex;gap:12px;align-items:center}
+.opt kbd{font:600 12px Archivo,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-style:normal}
+.opt:hover:not([disabled]){border-color:var(--bone)}
+.opt.good{border-color:var(--ok);background:#0f2a20}.opt.bad{border-color:var(--hot);background:#2d1311}
+.opt[disabled]{cursor:default}
+.typ{display:flex;gap:8px}
+.typ input{flex:1;font:500 italic 22px Spectral,serif;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0f11;color:var(--bone);min-height:52px}
+.btn{background:var(--bone);color:#111;border:0;border-radius:12px;padding:10px 18px;font-weight:700;min-height:48px}
+.btn.ghost{background:none;color:var(--bone);border:1px solid var(--line)}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:#12181b}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--hot)}.fb.meh{border-color:var(--warn)}
+.fb h3{margin:0 0 4px;font-size:16px}
+.fb .ans{font:500 italic 24px/1.2 Spectral,serif}
+.fb .cz{color:var(--mute)}
+.fb p{margin:8px 0 0;font-size:15px}
+.fb .btn{margin-top:12px}
+.pts{position:fixed;left:50%;top:40%;font:800 34px Archivo,sans-serif;color:var(--ok);pointer-events:none;transform:translate(-50%,0);animation:fly .9s forwards}
+@keyframes fly{to{transform:translate(-50%,-80px);opacity:0}}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}.plate img{max-height:52vh}}
+@media(max-width:600px){.pin{width:26px;height:26px;font-size:12px}}
+</style>
+<section id="game" class="game hide">
+  <div class="hud">
+    <span class="pill" id="hmode"></span>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <span class="pill" id="hcount"></span>
+    <span class="pill">Body <b id="hscore">0</b></span>
+    <span class="pill" id="combo">Série <b id="hstreak">0</b></span>
+    <span class="pill hide" id="htime">Čas <b id="htimev">60</b> s</span>
+    <button class="quit" id="quit">Ukončit</button>
+  </div>
+  <div class="stage"><div class="plate" id="plate"></div></div>
+  <div class="ask" id="ask"></div>
+</section>
+
+<style>
+.end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.grade{font:700 italic clamp(90px,16vw,160px)/.9 Spectral,serif;color:var(--bone)}
+.end h2{font:700 italic clamp(30px,4vw,44px)/1.05 Spectral,serif;margin:6px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stats div{background:#12181b;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.stats small{color:var(--mute);font-size:13px}
+.miss{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.miss li{background:#12181b;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.miss .la{font-size:19px}.miss small{color:var(--mute);display:block;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:820px){.end{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="end" class="end hide">
+  <div class="box"><div class="grade" id="egrade"></div><h2 id="etitle"></h2><div id="esub" style="color:var(--mute)"></div>
+    <div class="stats" id="estats"></div><div class="row" id="ebtns"></div></div>
+  <div class="box"><h2 id="mhead">Na tyhle se ještě podívej</h2><ul class="miss" id="emiss"></ul></div>
+</section>
+
+<style>
+.atlas{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.atop{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.alist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.alist li button{width:100%;text-align:left;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;background:#12181b;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:48px}
+.alist li button.sel{border-color:var(--hot)}
+.alist .n{width:26px;height:26px;border-radius:50%;border:2px solid var(--bone);display:grid;place-items:center;font-size:12px;font-weight:700}
+.alist .la{font-size:19px;transition:filter .2s}
+.alist small{display:block;color:var(--mute);font-size:14px}
+.covered .alist .la,.covered .alist small{filter:blur(7px)}
+.covered .alist button.sel .la,.covered .alist button.sel small,.covered .alist button:hover .la,.covered .alist button:hover small{filter:none}
+#afact{margin-top:12px}
+@media(max-width:820px){.atlas{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="atlas" class="atlas hide">
+  <div class="atop"><div class="chips" id="atabs"></div><button class="chip" id="cover" aria-pressed="false">Zakrýt názvy</button><button class="quit" id="aquit" style="margin-left:auto">Zpět do menu</button></div>
+  <div class="stage"><div class="plate" id="aplate"></div></div>
+  <div><ul class="alist" id="alist"></ul><div id="afact"></div></div>
+</section>
+</main>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+
+<script>
+{
+const IMG=__IMGS__;
+const FIG=__DATA__;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]};
+const store={get(k,d){try{const v=localStorage.getItem('ossa.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ossa.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* všechny položky s odkazem na obrázek */
+const ALL=[];FIG.forEach(f=>f.items.forEach((it,i)=>{it.fig=f;it.n=i+1;ALL.push(it)}));
+
+/* ---------- zvuk ---------- */
+let snd=store.get('snd',true),ac=null;
+const beep=(fr,t=.12,type='sine',v=.08,delay=0)=>{if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+delay;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+t);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+t)}catch(e){}};
+const sOk=n=>{beep(660,.1,'triangle');beep(880+Math.min(n,8)*40,.14,'triangle',.08,.08)};
+const sBad=()=>{beep(180,.22,'sawtooth',.05)};
+const sFan=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.18,'triangle',.07,i*.1));
+const sndBtn=$('#sound');const paintSnd=()=>{sndBtn.textContent='Zvuk: '+(snd?'zapnutý':'vypnutý');sndBtn.setAttribute('aria-pressed',snd)};paintSnd();
+sndBtn.onclick=()=>{snd=!snd;store.set('snd',snd);paintSnd()};
+
+/* ---------- konfety ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const confetti=(n=120)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;cv.width=innerWidth;cv.height=innerHeight;const col=['#efe9dc','#ff5a4e','#5fd3a3','#ffc45c'];for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,r:Math.random()*6+4,a:Math.random()*6,c:col[i%4],l:90+Math.random()*40});if(!raf)raf=requestAnimationFrame(tick)};
+const tick=()=>{cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.vx*=.99;p.a+=.2;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;/* malá kostička */cx.fillRect(-p.r,-p.r/4,p.r*2,p.r/2);cx.beginPath();cx.arc(-p.r,0,p.r/3,0,7);cx.arc(p.r,0,p.r/3,0,7);cx.fill();cx.restore()});parts=parts.filter(p=>p.l>0&&p.y<cv.height+40);raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)};
+const floatPts=t=>{const d=document.createElement('div');d.className='pts';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),900)};
+
+/* ---------- menu ---------- */
+const ICON={find:'<svg viewBox="0 0 40 40" fill="none" stroke="#efe9dc" stroke-width="2.5"><circle cx="17" cy="17" r="10"/><path d="M25 25l9 9"/><circle cx="17" cy="17" r="3" fill="#ff5a4e" stroke="none"/></svg>',
+pick:'<svg viewBox="0 0 40 40" fill="none" stroke="#efe9dc" stroke-width="2.5"><rect x="5" y="6" width="30" height="7" rx="3"/><rect x="5" y="17" width="30" height="7" rx="3" stroke="#5fd3a3"/><rect x="5" y="28" width="30" height="7" rx="3"/></svg>',
+type:'<svg viewBox="0 0 40 40" fill="none" stroke="#efe9dc" stroke-width="2.5"><rect x="4" y="10" width="32" height="20" rx="4"/><path d="M11 16v8M29 16l-4 8-4-8" stroke="#ffc45c"/></svg>',
+blitz:'<svg viewBox="0 0 40 40" fill="none" stroke="#efe9dc" stroke-width="2.5"><circle cx="20" cy="22" r="13"/><path d="M20 22V14M17 4h6"/><path d="M22 19l-5 6h6l-5 6" stroke="#ff5a4e"/></svg>',
+atlas:'<svg viewBox="0 0 40 40" fill="none" stroke="#efe9dc" stroke-width="2.5"><path d="M6 8c5-2 9-2 14 1v24c-5-3-9-3-14-1zM34 8c-5-2-9-2-14 1v24c5-3 9-3 14-1z"/></svg>'};
+const MODES=[{id:'atlas',t:'Atlas – nejdřív se nauč',d:'Prohlížej obrázky, klikej na čísla, zakryj si názvy a zkoušej se.'},
+{id:'pick',t:'Vyber správný název',d:'Ukážu kost, ty vybereš ze čtyř latinských názvů.'},
+{id:'find',t:'Najdi na obrázku',d:'Řeknu latinsky, ty klikneš na správné číslo.'},
+{id:'type',t:'Napiš latinsky',d:'Jako u zápočtu: ukážu kost, ty napíšeš název. Drobný překlep se odpustí.'},
+{id:'blitz',t:'Bleskovka 60 s',d:'Co nejvíc kostí za minutu. Rychlost a série násobí body.'}];
+$('#modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}">${ICON[m.id]}<span><b>${m.t}</b><small>${m.d}</small></span></button>`).join('');
+let sel=store.get('figs',FIG.map(f=>f.id)),bonus=store.get('bonus',false);
+const paintMenu=()=>{
+  $('#figchips').innerHTML=FIG.map(f=>`<button class="chip" data-f="${f.id}" aria-pressed="${sel.includes(f.id)}">${f.title}</button>`).join('');
+  $('#bonus').setAttribute('aria-pressed',bonus);
+  $('#preview').innerHTML=FIG.map(f=>`<img src="${IMG[f.id]}" alt="${f.title}" class="${sel.includes(f.id)?'on':''}">`).join('');
+  const n=pool().length,b=store.get('best',{});
+  $('#bestline').textContent=`Ve hře je ${n} ${n>=5||n==0?'kostí':'kosti'}. `+(b.pick||b.find||b.type||b.blitz?'Tvé rekordy: '+[['pick','výběr'],['find','hledání'],['type','psaní'],['blitz','bleskovka']].filter(x=>b[x[0]]).map(x=>x[1]+' '+b[x[0]]).join(', ')+' b.':'Zatím žádný rekord – je čas ho založit.');
+};
+const pool=()=>ALL.filter(it=>sel.includes(it.fig.id)&&(bonus||!it.bonus));
+$('#figchips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const id=b.dataset.f;sel=sel.includes(id)?sel.filter(x=>x!=id):[...sel,id];if(!sel.length)sel=[id];store.set('figs',sel);paintMenu()};
+$('#bonus').onclick=()=>{bonus=!bonus;store.set('bonus',bonus);paintMenu()};
+$('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;b.dataset.m=='atlas'?openAtlas():start(b.dataset.m)};
+const show=id=>['menu','game','end','atlas'].forEach(s=>$('#'+s).classList.toggle('hide',s!=id));
+
+/* ---------- vykreslení obrázku ---------- */
+const P=(f,[x,y])=>`left:${(x/f.w*100).toFixed(2)}%;top:${(y/f.h*100).toFixed(2)}%`;
+const plate=(f,{items,act,clickable,marks={}})=>`<img src="${IMG[f.id]}" alt="${esc(f.title)}">`+
+  (act?(act.reg?`<span class="reg" style="${P(f,act.reg)};width:${act.reg[2]/f.w*100}%;height:${act.reg[3]/f.h*100}%"></span>`:'')+(act.tgt||[]).map(t=>`<span class="tgt" style="${P(f,t)}"></span>`).join(''):'')+
+  items.map(it=>{const c=marks[it.id]||(act?(it==act?'act':clickable?'':'dim'):'');return `<button class="pin ${c}" data-id="${it.id}" style="${P(f,it.pin)}" ${!clickable&&it!=act?'tabindex="-1"':''} aria-label="Bod ${it.n}">${it.n}</button>`}).join('');
+
+/* ---------- hra ---------- */
+let G=null,timerId=0;
+const RANKS=[[0,'Prvák na pitevně'],[800,'Kostlivec v šatně'],[2000,'Medik s ambicí'],[4000,'Asistent anatomie'],[7000,'Docent osteologie'],[11000,'Profesor ossium']];
+const start=(mode,only)=>{
+  let q=only||shuffle(pool());
+  if(mode=='blitz')q=shuffle([...q,...shuffle(q),...shuffle(q)]);
+  G={mode,q,i:0,score:0,streak:0,maxStreak:0,ok:0,tot:0,miss:[],requeued:new Set(),t0:0,left:60,done:false};
+  $('#hmode').textContent=MODES.find(m=>m.id==mode).t;
+  $('#htime').classList.toggle('hide',mode!='blitz');$('#hcount').classList.toggle('hide',mode=='blitz');
+  show('game');clearInterval(timerId);
+  if(mode=='blitz'){$('#htimev').textContent=60;timerId=setInterval(()=>{G.left--;$('#htimev').textContent=G.left;if(G.left<=10)beep(1200,.04,'square',.03);if(G.left<=0){clearInterval(timerId);finish()}},1000)}
+  next();
+};
+const kindOf=it=>G.mode=='blitz'?(Math.random()<.5?'pick':'find'):G.mode;
+const next=()=>{
+  if(G.i>=G.q.length){if(G.mode=='blitz'){G.q.push(...shuffle(pool()))}else return finish()}
+  const it=G.q[G.i],f=it.fig;G.cur=it;G.kind=kindOf(it);G.t0=performance.now();G.answered=false;
+  $('#prog').style.width=(G.mode=='blitz'?(60-G.left)/60*100:G.i/G.q.length*100)+'%';
+  $('#hcount').textContent=`${G.i+1} / ${G.q.length}`;
+  const items=f.items.filter(x=>bonus||!x.bonus||x==it);
+  if(G.kind=='find'){
+    $('#plate').innerHTML=plate(f,{items,clickable:true});
+    $('#ask').innerHTML=`<p class="q">${esc(f.title)} · klikni na číslo</p><p class="big">${esc(it.la)}</p><div id="fb"></div>`;
+  }else{
+    $('#plate').innerHTML=plate(f,{items,act:it});
+    let body;
+    if(G.kind=='pick'){
+      const same=new Set([it.la]);const opts=[it.la];
+      for(const c of shuffle(ALL.filter(x=>x.fig==f)).concat(shuffle(ALL))){if(opts.length>=4)break;if(!same.has(c.la)){same.add(c.la);opts.push(c.la)}}
+      G.opts=shuffle(opts);
+      body=`<div class="opts">${G.opts.map((o,i)=>`<button class="opt" data-o="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`;
+    }else body=`<form class="typ" id="tf" autocomplete="off"><input id="ti" aria-label="Latinský název" placeholder="např. os frontale" spellcheck="false" autocapitalize="off"><button class="btn">Ověřit</button></form>`;
+    $('#ask').innerHTML=`<p class="q">${esc(f.title)} · bod <b>${it.n}</b></p><p class="big">Jak se jmenuje?</p>${body}<div id="fb"></div>`;
+    if(G.kind=='type'){const ti=$('#ti');ti.focus({preventScroll:true});$('#tf').onsubmit=e=>{e.preventDefault();if(ti.value.trim())judgeType(ti.value)}}
+  }
+};
+const judgeType=v=>{const it=G.cur,a=norm(v),goods=[it.la,...(it.alt||[])].map(norm);
+  if(goods.includes(a))return answer(1);
+  const d=Math.min(...goods.map(g=>lev(a,g)));
+  if(d<=(goods[0].length>7?2:1))return answer(.5,v);answer(0,v)};
+const answer=(q,given)=>{ if(G.answered||G.done)return;G.answered=true;
+  const it=G.cur,secs=(performance.now()-G.t0)/1000;G.tot++;
+  let pts=0;
+  if(q>0){G.ok+=q==1?1:.5;G.streak++;G.maxStreak=Math.max(G.maxStreak,G.streak);
+    const mult=Math.min(1+Math.floor(G.streak/3)*.5,4),speed=Math.max(0,Math.round(60-secs*6));
+    pts=Math.round((100+speed)*mult*q);G.score+=pts;sOk(G.streak);floatPts('+'+pts);
+    if(G.streak==5||G.streak%10==0)confetti(60);
+  }else{G.streak=0;sBad();G.miss.push({it,given});
+    if(G.mode!='blitz'&&!G.requeued.has(it.id)){G.requeued.add(it.id);G.q.splice(Math.min(G.i+4,G.q.length),0,it)}}
+  $('#hscore').textContent=G.score;$('#hstreak').textContent=G.streak+(G.streak>=3?' ×'+Math.min(1+Math.floor(G.streak/3)*.5,4):'');$('#combo').classList.toggle('hot',G.streak>=3);
+  const cls=q==1?'ok':q>0?'meh':'no';
+  const head=q==1?['Správně!','Přesně tak!','Výborně!','Jako z učebnice.','Bezchybné.'][Math.random()*5|0]:q>0?'Skoro! Pozor na pravopis.':'Tohle ne.';
+  if(G.mode=='blitz'){$('#fb').innerHTML=`<div class="fb ${cls}"><h3>${head}</h3><span class="ans">${esc(it.la)}</span> <span class="cz">– ${esc(it.cz)}</span></div>`;G.i++;setTimeout(()=>{if(!G.done)next()},q?450:1100);return}
+  $('#fb').innerHTML=`<div class="fb ${cls}"><h3>${head}${given&&q<1?` <span class="cz">${G.kind=='type'?'Napsal(a) jsi':G.kind=='find'?'Klikl(a) jsi na':'Vybral(a) jsi'} „${esc(given)}“.</span>`:''}</h3><span class="ans">${esc(it.la)}</span> <span class="cz">– ${esc(it.cz)}</span><p>${esc(it.fact)}</p><button class="btn" id="nx">Další <kbd style="opacity:.6;font-size:12px">Enter</kbd></button></div>`;
+  $('#nx').focus({preventScroll:true});$('#nx').onclick=()=>{G.i++;next()};
+};
+$('#ask').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||G.answered)return;const ok=G.opts[b.dataset.o]==G.cur.la;
+  document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(G.opts[o.dataset.o]==G.cur.la)o.classList.add('good')});if(!ok)b.classList.add('bad');answer(ok?1:0,ok?null:G.opts[b.dataset.o])});
+$('#plate').addEventListener('click',e=>{const b=e.target.closest('.pin');if(!b||G.kind!='find'||G.answered)return;const it=ALL.find(x=>x.id==b.dataset.id),ok=it.la==G.cur.la;
+  b.classList.add(ok?'good':'bad');if(!ok){const r=document.querySelector(`.pin[data-id="${G.cur.id}"]`);r&&r.classList.add('good')}answer(ok?1:0,ok?null:it.la)});
+document.addEventListener('keydown',e=>{if($('#game').classList.contains('hide'))return;
+  if(G.kind=='pick'&&!G.answered&&/^[1-4]$/.test(e.key)){const b=document.querySelector(`.opt[data-o="${e.key-1}"]`);b&&b.click()}
+  else if(e.key=='Enter'&&G.answered&&$('#nx')&&document.activeElement!=$('#nx')){e.preventDefault();$('#nx').click()}});
+$('#quit').onclick=()=>{clearInterval(timerId);G.done=true;G.tot?finish():(show('menu'),paintMenu())};
+
+const finish=()=>{clearInterval(timerId);G.done=true;
+  const acc=G.tot?G.ok/G.tot:0,pct=Math.round(acc*100);
+  const g=acc>=.9?1:acc>=.75?2:acc>=.6?3:acc>=.45?4:5;
+  const words=['','Výborně','Chvalitebně','Dobře','Dostatečně','Nedostatečně'];
+  const rank=RANKS.filter(r=>G.score>=r[0]).pop()[1];
+  const best=store.get('best',{}),rec=G.score>(best[G.mode]||0);if(rec){best[G.mode]=G.score;store.set('best',best)}
+  $('#egrade').textContent=g;$('#etitle').textContent=words[g]+(g==1?' – zápočet je tvůj!':g==5?' – kosti tě ještě zkouší':'');
+  $('#esub').textContent=`Hodnost: ${rank}.`+(rec?' Nový osobní rekord!':'');
+  $('#estats').innerHTML=[[G.score,'bodů'],[pct+' %','úspěšnost'],[G.maxStreak,'nejdelší série']].map(s=>`<div><b>${s[0]}</b><small>${s[1]}</small></div>`).join('');
+  const uniq=[...new Map(G.miss.map(m=>[m.it.id,m])).values()];
+  $('#mhead').textContent=uniq.length?'Na tyhle se ještě podívej':'Žádná chyba!';
+  $('#emiss').innerHTML=uniq.length?uniq.map(m=>`<li><span class="la">${esc(m.it.la)}</span><small>${esc(m.it.cz)} · ${esc(m.it.fig.title)}, bod ${m.it.n}${m.given?` · tvoje odpověď: ${esc(m.given)}`:''}</small></li>`).join(''):'<li>Všechno sedělo. Zkus těžší mód, nebo zapni bonusové kosti.</li>';
+  $('#ebtns').innerHTML=`<button class="btn" id="again">Hrát znovu</button>${uniq.length?'<button class="btn ghost" id="drill">Procvičit chyby</button>':''}<button class="btn ghost" id="home">Menu</button>`;
+  $('#again').onclick=()=>start(G.mode);$('#home').onclick=()=>{show('menu');paintMenu()};
+  if(uniq.length)$('#drill').onclick=()=>start(G.mode=='blitz'?'pick':G.mode,shuffle(uniq.map(m=>m.it)));
+  show('end');if(g<=2){confetti(160);sFan()}};
+
+/* ---------- atlas ---------- */
+let af=FIG[0],asel=null,cover=false;
+const openAtlas=()=>{show('atlas');paintAtlas()};
+const paintAtlas=()=>{
+  $('#atabs').innerHTML=FIG.map(f=>`<button class="chip" data-a="${f.id}" aria-pressed="${f==af}">${f.title}</button>`).join('');
+  const items=af.items;
+  $('#aplate').innerHTML=plate(af,{items,act:asel,clickable:true,marks:asel?{[asel.id]:'act'}:{}});
+  $('#alist').innerHTML=items.map(it=>`<li><button data-id="${it.id}" class="${it==asel?'sel':''}"><span class="n">${it.n}</span><span><span class="la">${esc(it.la)}</span><small>${esc(it.cz)}${it.bonus?' · bonus':''}</small></span></button></li>`).join('');
+  $('#afact').innerHTML=asel?`<div class="fb"><span class="ans">${esc(asel.la)}</span> <span class="cz">– ${esc(asel.cz)}</span><p>${esc(asel.fact)}</p></div>`:'<p style="color:var(--mute);font-size:15px">Klikni na číslo v obrázku nebo v seznamu. Tlačítkem „Zakrýt názvy“ se můžeš sám zkoušet – název se odkryje, až na něj najedeš nebo klikneš.</p>';
+  $('#atlas').classList.toggle('covered',cover);$('#cover').setAttribute('aria-pressed',cover);
+};
+$('#atabs').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;af=FIG.find(f=>f.id==b.dataset.a);asel=null;paintAtlas()};
+const pickA=e=>{const b=e.target.closest('[data-id]');if(!b)return;const it=af.items.find(x=>x.id==b.dataset.id);asel=asel==it?null:it;paintAtlas()};
+$('#aplate').onclick=pickA;$('#alist').onclick=pickA;
+$('#cover').onclick=()=>{cover=!cover;paintAtlas()};
+$('#aquit').onclick=()=>{show('menu');paintMenu()};
+
+paintMenu();
+}
+</script>
+</body>
+</html>
