@@ -767,7 +767,7 @@ FIG = [
    {
     "id": "f_zyg",
     "la": "os zygomaticum",
-    "cz": "kost lícní",
+    "cz": "kost jařmová (lícní)",
     "pin": [
      13,
      231
@@ -893,25 +893,9 @@ FIG = [
     "fact": "Má velký týlní otvor (foramen magnum), kudy prochází mícha."
    },
    {
-    "id": "l_arc",
-    "la": "os sphenoidale",
-    "cz": "kost klínová",
-    "pin": [
-     754,
-     300
-    ],
-    "tgt": [
-     [
-      542,
-      211
-     ]
-    ],
-    "fact": "Kost ve tvaru motýla uprostřed spodiny lební – stýká se se všemi kostmi mozkovny. Z boku je vidět její velké křídlo ve spánkové jámě."
-   },
-   {
     "id": "l_sph",
-    "la": "os zygomaticum",
-    "cz": "kost lícní",
+    "la": "os sphenoidale",
+    "cz": "kost klínová (velké křídlo)",
     "pin": [
      653,
      333
@@ -922,7 +906,27 @@ FIG = [
       180
      ]
     ],
-    "fact": "Tvoří lícní hrbol a zevní okraj očnice; dozadu pokračuje do jařmového oblouku."
+    "fact": "Z boku je vidět jen velké křídlo (ala major) ve spánkové jámě hned za okrajem očnice. Celá kost má tvar motýla a stýká se se všemi kostmi mozkovny.",
+    "alt": [
+     "ala major ossis sphenoidalis"
+    ]
+   },
+   {
+    "id": "l_arc",
+    "la": "arcus zygomaticus",
+    "cz": "jařmový oblouk",
+    "pin": [
+     754,
+     300
+    ],
+    "tgt": [
+     [
+      542,
+      211
+     ]
+    ],
+    "fact": "Most z výběžku kosti jařmové a výběžku kosti spánkové. Pod ním prochází spánkový sval k dolní čelisti.",
+    "alt": []
    },
    {
     "id": "l_eth",
