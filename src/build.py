@@ -24,9 +24,9 @@ FIG = [
     "fact": "Srůstá ze tří kostí – kyčelní, stydké a sedací – které se potkávají v jamce kyčelního kloubu (acetabulum). Srůst je hotový kolem 16.–18. roku."
    },
    {
-    "id": "ilium",
-    "la": "os ilium",
-    "cz": "kost kyčelní",
+    "id": "l_sacrum",
+    "la": "os sacrum",
+    "cz": "kost křížová",
     "pin": [
      240,
      49
@@ -37,7 +37,7 @@ FIG = [
       44
      ]
     ],
-    "fact": "Široká lopata pánve. Její hřeben (crista iliaca) nahmatáš, když si dáš ruce v bok."
+    "fact": "Vzniká srůstem pěti křížových obratlů a je klínem vsazená mezi obě kosti pánevní. Proč „svatá kost“, se přesně neví."
    },
    {
     "id": "pubis",
